@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quem Passa, Benfica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmo, editorial, muito respiro — um player que some e deixa o áudio falar.
+   IDEA: um encarte de disco aberto: capa + faixas numeradas por tempo + folha de fotos.
+   PICTURE: o próprio player é o destaque; a capa desenha ondas concêntricas saindo de um canto.
+   COLOUR and TYPE: grafite #121212 / off-white #F9F9F9, um único coral #FF5B3A nos controles; Manrope na interface, Source Serif 4 na leitura.
+   LAYOUT: coluna central de 760px; player em cartão, mini-player fixo no topo ao rolar; galeria 1→2→3 colunas. */
+:root{color-scheme:light dark;--bg:light-dark(#F9F9F9,#121212);--surface:light-dark(#FFFFFF,#1B1B1B);--ink:light-dark(#151515,#EDEDED);--muted:light-dark(#5C5C5C,#A6A6A6);--line:light-dark(#E4E4E4,#2E2E2E);--accent:#F4902F;--accent-ink:light-dark(#A4500A,#F7A24F);--on-accent:#2A1208}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(5vw,16px)}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+h1,h2,h3{text-wrap:balance;margin:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-top:clamp(20px,5vw,56px)}
+.player{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3.5vw,28px);box-shadow:0 1px 0 rgba(0,0,0,.02),0 18px 40px -28px rgba(0,0,0,.35)}
+.head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(16px,3vw,24px)}
+.cover{width:min(100%,clamp(220px,62vw,340px));aspect-ratio:1;border-radius:16px;overflow:hidden;box-shadow:0 18px 40px -22px rgba(0,0,0,.45)}
+.cover img{display:block;width:100%;height:100%;object-fit:cover}
+.show{margin:0 0 6px;color:var(--muted);font-size:14px;font-weight:600}
+.player h1{font-size:clamp(20px,3.4vw,30px);line-height:1.15;font-weight:800;letter-spacing:-.01em}
+.now{margin:10px 0 0;font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center;justify-content:center}
+.now b{color:var(--accent-ink);font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+body.playing .dot{background:var(--accent);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(.55);opacity:.5}}
+.bar{margin-top:clamp(18px,3vw,26px)}
+.track{position:relative}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:0;background:transparent;cursor:pointer;--p:0%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--p),var(--line) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:var(--accent);border:3px solid var(--surface)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--accent)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);border:3px solid var(--surface)}
+input[type=range]:focus-visible{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(244,144,47,.35)}
+.ticks{position:absolute;left:0;right:0;top:11px;height:6px;pointer-events:none}
+.ticks i{position:absolute;top:0;width:2px;height:6px;background:var(--surface)}
+.times{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:2px}
+.ctrls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:10px}
+.main{grid-column:2;display:flex;align-items:center;gap:clamp(14px,4vw,28px)}
+.skip{width:48px;height:48px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:var(--ink);transition:background .15s}
+.skip:hover{background:var(--line)}
+.skip svg{width:30px;height:30px}
+.play{width:72px;height:72px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;transition:transform .15s}
+.play:hover{transform:scale(1.04)}.play:active{transform:scale(.97)}
+.play svg{width:30px;height:30px}
+.play .pa,body.playing .play .pl{display:none}body.playing .play .pa{display:block}
+.play[aria-busy=true]{opacity:.55;cursor:progress}
+.speed{grid-column:3;justify-self:end;display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.speed button{border:0;background:transparent;border-radius:999px;min-width:44px;height:36px;padding:0 8px;font-size:13px;font-weight:700;color:var(--muted)}
+.speed button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:600px){.ctrls{grid-template-columns:1fr;justify-items:center;gap:16px}.main,.speed{grid-column:1;justify-self:center}}
+</style>
+<header class="wrap top">
+<section class="player" id="player" aria-label="Player do episódio">
+  <div class="head">
+    <div class="cover" id="cover"><img src="cover.jpg" width="720" height="720" alt="Capa do podcast Quem Passa, Benfica: palacete rosa ao fundo, mesa de bar vermelha e cadeira laranja com um troféu do Gentilândia Atlético Clube de 1956"></div>
+    <div class="meta">
+      <p class="show">Podcast · Episódio único</p>
+      <h1 id="epTitle">Quem Passa, Benfica: Memórias, Universidade e Boemia</h1>
+      <p class="now"><span class="dot" aria-hidden="true"></span><span>Agora: <b id="now">Abertura: o dial gira pela história do bairro</b></span></p>
+    </div>
+  </div>
+  <div class="bar">
+    <div class="track">
+      <input type="range" id="seek" min="0" max="2056" step="0.1" value="0" aria-label="Posição no episódio" aria-valuetext="00:00 de 34:16">
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+    </div>
+    <div class="times num"><span id="cur">00:00</span><span id="dur">34:16</span></div>
+  </div>
+  <div class="ctrls">
+    <div class="main">
+      <button class="skip" id="back" aria-label="Voltar 15 segundos"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 11A10 10 0 1 1 6 16"/><path d="M7 5v6h6"/><text x="16.5" y="20.5" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor" stroke="none" font-family="Manrope,sans-serif">15</text></svg></button>
+      <button class="play" id="play" aria-label="Reproduzir" aria-busy="true"><svg class="pl" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><svg class="pa" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button>
+      <button class="skip" id="fwd" aria-label="Avançar 15 segundos"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24.5 11A10 10 0 1 0 26 16"/><path d="M25 5v6h-6"/><text x="15.5" y="20.5" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor" stroke="none" font-family="Manrope,sans-serif">15</text></svg></button>
+    </div>
+    <div class="speed" role="group" aria-label="Velocidade de reprodução" id="speed">
+      <button data-r="1" aria-pressed="true">1x</button><button data-r="1.25" aria-pressed="false">1.25x</button><button data-r="1.5" aria-pressed="false">1.5x</button><button data-r="2" aria-pressed="false">2x</button>
+    </div>
+  </div>
+</section>
+</header>
+
+<style>
+.mini{position:fixed;top:0;left:0;right:0;z-index:20;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);transform:translateY(-105%);transition:transform .28s ease}
+.mini.show{transform:none}
+.mini .in{max-width:760px;margin:0 auto;padding:8px max(5vw,16px);display:flex;align-items:center;gap:12px}
+.mcov{width:40px;height:40px;border-radius:8px;overflow:hidden;flex:none}.mcov img{display:block;width:100%;height:100%;object-fit:cover}
+.mtxt{flex:1;line-height:1.25}
+.mtxt strong{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtxt span{font-size:12px;color:var(--muted)}
+.mini .skip{width:44px;height:44px}.mini .skip svg{width:24px;height:24px}
+.mini .play{width:44px;height:44px}.mini .play svg{width:20px;height:20px}
+.mprog{height:14px;margin-top:-7px;position:relative;cursor:pointer}
+.mprog::before,.mprog i{content:"";position:absolute;left:0;bottom:0;height:3px}
+.mprog::before{right:0;background:var(--line)}
+.mprog i{background:var(--accent);width:0}
+@media(max-width:420px){.mini .skip{display:none}}
+</style>
+<div class="mini" id="mini" inert>
+  <div class="in">
+    <div class="mcov" id="mcov" aria-hidden="true"></div>
+    <div class="mtxt"><strong>Quem Passa, Benfica: Memórias, Universidade e Boemia</strong><span class="num" id="mtime">00:00 / 34:16</span></div>
+    <button class="skip" id="mback" aria-label="Voltar 15 segundos"></button>
+    <button class="play" id="mplay" aria-label="Reproduzir"></button>
+    <button class="skip" id="mfwd" aria-label="Avançar 15 segundos"></button>
+  </div>
+  <div class="mprog" id="mprog" aria-hidden="true"><i id="mbar"></i></div>
+</div>
+
+<style>
+.ep{padding-block:clamp(40px,7vw,72px) 8px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--muted);font-weight:600;margin-bottom:18px}
+.facts span{display:inline-flex;align-items:center;gap:7px}
+.facts svg{width:16px;height:16px}
+.ep h2,.refs h2{font-size:clamp(24px,3.6vw,32px);line-height:1.1;font-weight:800;letter-spacing:-.01em;margin-bottom:16px}
+.prose p{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(17px,2vw,19px);line-height:1.7;margin:0 0 1em;max-width:66ch}
+.tag{font-size:clamp(18px,2.4vw,21px);font-weight:600;line-height:1.45;margin:0 0 34px;max-width:40ch}
+.ep h3{font-size:17px;font-weight:800;margin:34px 0 10px}
+.chap{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.chap li{border-bottom:1px solid var(--line)}
+.ts{width:100%;display:grid;grid-template-columns:4.2em 1fr auto;gap:14px;align-items:baseline;text-align:left;background:transparent;border:0;padding:14px 6px;min-height:52px;border-radius:10px;transition:background .15s}
+.ts:hover{background:var(--surface)}
+.tm{font-weight:700;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.tt{font-size:16px}
+.ts .eq{width:14px;height:12px;display:flex;gap:2px;align-items:flex-end;opacity:0}
+.ts .eq i{flex:1;background:var(--accent);height:40%;border-radius:1px}
+.ts[aria-current=true] .tt{font-weight:700}
+.ts[aria-current=true] .eq{opacity:1}
+body.playing .ts[aria-current=true] .eq i{animation:eq .9s ease-in-out infinite alternate}
+.ts .eq i:nth-child(2){animation-delay:-.3s!important}.ts .eq i:nth-child(3){animation-delay:-.6s!important}
+@keyframes eq{to{height:100%}}
+.note{font-size:13px;color:var(--muted);margin:22px 0 0}
+.more{margin-top:30px;border-top:1px solid var(--line)}
+.more summary{cursor:pointer;font-weight:800;font-size:17px;min-height:52px;display:flex;justify-content:space-between;align-items:center;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"+";font-size:24px;font-weight:600;color:var(--accent-ink)}
+.more[open] summary::after{content:"–"}
+.more h4{font-size:14px;font-weight:700;color:var(--muted);margin:18px 0 4px}
+.more p,.more li{font-size:15px;line-height:1.55;margin:0}
+.more ul{margin:0;padding-left:1.1em;display:grid;gap:6px}
+.more a{color:var(--accent-ink);font-weight:600;overflow-wrap:anywhere}
+</style>
+<main>
+<section class="wrap ep" aria-labelledby="sobre">
+  <div class="facts">
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4"/></svg>7 de dezembro de 2026</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/></svg>Episódio único</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>34 min</span>
+  </div>
+  <p class="tag">Um podcast sobre o bairro Benfica, contado por quem mora, trabalha, estuda e se encontra nele.</p>
+  <h2 id="sobre">Sobre o episódio</h2>
+  <div class="prose">
+    <p>Um rádio antigo é ligado e o dial começa a girar por épocas fora de ordem: o gol que deu ao Gentilândia o título cearense de 1956, o fim dos bondes em 1947, a estreia da Rádio Universitária FM em 1981, a folia do Quem é de Bem Fica nos anos 90. Até parar numa história pouco conhecida: a portinha no banheiro do Bar do Nonato que, na ditadura, dava direto num prédio da universidade e ajudou estudantes a escapar da polícia do Exército.</p>
+    <p>A partir daí, o episódio percorre o bairro com quem vive nele: o professor e radialista Nonato Lima, morador há 40 anos; Manuela Dias, estudante de História da UFC; e Adhara Ferreira, que veio de Minas Gerais e passa no Benfica boa parte do tempo livre. Da Vila Gentil do coronel José Gentil, cuja mansão virou a Reitoria, à chegada da universidade, à boemia que vai do balcão do Seu Nonato ao pré-carnaval, até a disputa entre quem quer festejar e quem quer dormir, o Benfica aparece como lugar de encontro, de resistência e de memória.</p>
+  </div>
+  <h3>Tópicos do episódio</h3>
+  <ol class="chap" id="chap"></ol>
+  <p class="note">Marcações de tempo estimadas a partir do roteiro, ainda não conferidas no áudio final.</p>
+  <details class="more">
+    <summary>Créditos e fontes</summary>
+    <h4>Participação</h4>
+    <p>Nonato Lima, professor da UFC, jornalista e radialista · Manuela Dias, estudante de História da UFC · Adhara Ferreira</p>
+    <h4>Produção</h4>
+    <p>João Pedro Nascimento, Yasmin Neves e Vinícius Vasconcelos, para a componente curricular Oficina de Podcast da Universidade Federal do Ceará.</p>
+    <h4>Músicas</h4>
+    <p>“Felicidade pra Mim”, Mona Gadelha · “Jaboticaba”, Luana Florentino · “Nordesdiva”, Camaleoa · “Bye-Bye Baião”, Rodger Rogério · “Soltera”, Shakira · Choro de Varanda, gravado na calçada do Barvioli</p>
+    <h4>Fontes · Entrevistas</h4>
+    <ul>
+      <li>LIMA, Raimundo Nonato de. Entrevista concedida a João Pedro do Nascimento Oliveira e Vinícius Vasconcelos. Fortaleza, 25 nov. 2026. Videochamada, transcrição automática e corrigida.</li>
+      <li>DIAS, Manuela. Entrevista concedida a João Pedro do Nascimento Oliveira. Fortaleza, 29 nov. 2026. Videochamada, transcrição automática.</li>
+      <li>MAIOLINO, Adhara Ferreira. Entrevista concedida a Yasmin Neves. Fortaleza, 2026. Transcrição.</li>
+    </ul>
+    <h4>Fontes · Pesquisas acadêmicas</h4>
+    <ul>
+      <li>SILVA, Pedro Alberto de Oliveira. A Gentilândia e o bairro do Benfica (A Vila Gentil). Revista do Instituto do Ceará, Fortaleza, 2010.</li>
+      <li>BORGES, V. L. S. Tese sobre o carnaval de Fortaleza de 1936 a 2000. UFC, 2007. <a href="https://repositorio.ufc.br/bitstream/riufc/7725/1/2007-TESE-VLSBORGES.pdf">Repositório UFC</a></li>
+      <li>VASCONCELOS, Monica Monteiro da Costa. A cidade em movimento: práticas educativas do morar e conviver no bairro Benfica. Dissertação, UFC, 2017. <a href="https://repositorio.ufc.br/ri/bitstream/riufc/23801/1/2017_dis_mmcvasconcelos.pdf">Repositório UFC</a></li>
+      <li>SILVA NETO, Henrique Dias da; LIMA, Raimundo Nonato de. Memória: preservação do acervo da Rádio Universitária FM. Encontros Universitários da UFC, 2019. <a href="https://periodicos.ufc.br/eu/article/view/56816/149212">Periódicos UFC</a></li>
+      <li>ARAUJO, Matheus Facundo; LIMA, Raimundo Nonato de. Radiodocumentário sobre os 35 anos da Rádio Universitária FM. Encontros Universitários da UFC, 2016. <a href="https://repositorio.ufc.br/handle/riufc/58225">Repositório UFC</a></li>
+      <li>Dissertação sobre a radiofonia em Fortaleza (1932-1944). UFC, 2010. <a href="https://repositorio.ufc.br/ri/bitstream/riufc/2874/1/2010_dis_efmneto.pdf">Repositório UFC</a></li>
+    </ul>
+    <h4>Fontes · Imprensa</h4>
+    <ul>
+      <li>BARROS, Tom. O pré-Carnaval e o futebol em bairro "inexistente". Diário do Nordeste. <a href="https://diariodonordeste.verdesmares.com.br/opiniao/colunistas/tom-barros/o-pre-carnaval-e-o-futebol-em-bairro-inexistente-1.3736983">Link</a></li>
+      <li>LAUDENIR, Antonio. O mais antigo do Benfica, Bar do Seu Nonato simboliza a tradição boêmia e política do bairro. Diário do Nordeste, 21 out. 2022. <a href="https://diariodonordeste.verdesmares.com.br/verso/o-mais-antigo-do-benfica-bar-do-seu-nonato-simboliza-a-tradicao-boemia-e-politica-do-bairro-1.3291353">Link</a></li>
+      <li>GADELHA, Mylena. Blocos do Benfica marcam a trajetória do Pré-Carnaval de Fortaleza. Diário do Nordeste, 25 jan. 2020. <a href="https://diariodonordeste.verdesmares.com.br/verso/blocos-do-benfica-marcam-a-trajetoria-do-pre-carnaval-de-fortaleza-1.2202571">Link</a></li>
+      <li>Histórias de folia e afeto no carnaval de Fortaleza. Vermelho, 5 fev. 2016. <a href="https://vermelho.org.br/2016/02/05/historias-de-folia-e-afeto-no-carnaval-de-fortaleza/">Link</a></li>
+      <li>E o Pré-Carnaval, quem é que faz? O Povo, 2019. <a href="https://mais.opovo.com.br/jornal/vida_e_arte/2019/02/30239-e-o-pre-carnaval--quem-e-que-faz.html">Link</a></li>
+      <li>RIBEIRO, Cláudio. O primeiro bar dos entendidos no Benfica. O Povo, 26 jul. 2024. <a href="https://mais.opovo.com.br/colunistas/claudio-ribeiro/2024/07/26/o-primeiro-bar-dos-entendidos-no-benfica-e-sobre-uma-gente-enrustida-da-cidade.html">Link</a></li>
+      <li>Carnaval no Benfica: como equilibrar o impacto entre queixas e o "direito de festejar". Diário do Nordeste, 2026. <a href="https://diariodonordeste.verdesmares.com.br/ceara/carnaval-no-benfica-como-equilibrar-o-impacto-entre-queixas-e-o-direito-de-festejar-1.3738584">Link</a></li>
+      <li>Banda Lavandas reúne ex-integrantes da banda Os Alfazemas. Diário do Nordeste, 2025. <a href="https://diariodonordeste.verdesmares.com.br/verso/banda-lavandas-reune-ex-integrantes-da-banda-os-alfazemas-e-faz-estreia-oficial-no-carnaval-de-fortaleza-1.3623074">Link</a></li>
+      <li>Bar de Fortaleza leva roda de choro para a calçada. Diário do Nordeste, 26 jun. 2025. <a href="https://diariodonordeste.verdesmares.com.br/verso/bar-de-fortaleza-leva-roda-de-choro-para-a-calcada-com-direito-a-cortejo-musical-no-meio-da-rua-1.3663207">Link</a></li>
+      <li>Músicas para Fortaleza: quais as canções inspiradas em lugares da cidade tocam seu coração? Diário do Nordeste, 25 jan. 2022. <a href="https://diariodonordeste.verdesmares.com.br/verso/musicas-para-fortaleza-quais-as-cancoes-inspiradas-em-lugares-da-cidade-tocam-seu-coracao-1.3183310">Link</a></li>
+      <li>VILA NOVA, Leonardo. Camaleoa veste o pop dos anos 2000 com as cores e os sotaques de Fortaleza. Folha de Pernambuco, 25 nov. 2026. <a href="https://www.folhape.com.br/cultura/camaleoa-veste-o-pop-dos-anos-2000-com-as-cores-e-os-sotaques-de/526147/">Link</a></li>
+      <li>Exposição do Arquivo Nirez. TJCE, 2017. <a href="https://www.tjce.jus.br/?p=482135">Link</a></li>
+    </ul>
+    <p class="note">Os noticiários antigos da abertura foram recriados pela equipe, com base em fatos documentados.</p>
+  </details>
+</section>
+</main>
+
+<style>
+.refs{padding-block:clamp(40px,7vw,72px)}
+.refs .wrap{max-width:1000px}
+.refs .sub{color:var(--muted);margin:-6px 0 24px;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(18px,3vw,28px)}
+@media(min-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:860px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{margin:0}
+.pic{display:block;width:100%;padding:0;border:0;background:var(--line);border-radius:16px;overflow:hidden;aspect-ratio:4/3;cursor:zoom-in;position:relative}
+.pic svg{display:block;width:100%;height:100%;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.pic:hover svg,.pic:hover img{transform:scale(1.04)}
+.cr{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.pic .zoom{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:rgba(18,18,18,.62);color:#fff;display:grid;place-items:center;opacity:0;transition:opacity .2s}
+.pic:hover .zoom,.pic:focus-visible .zoom{opacity:1}
+.pic .zoom svg{width:18px;height:18px;transform:none!important}
+.card figcaption{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:12px 2px 0}
+.card figcaption span{font-size:15px;line-height:1.4}
+.card figcaption b{display:block;font-weight:700}
+.card figcaption em{font-style:normal;color:var(--muted);font-size:14px}
+.at{flex:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:0 12px;height:32px;font-size:13px;font-weight:700;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.at:hover{border-color:var(--accent)}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:24px 0 40px}
+</style>
+<section class="refs" aria-labelledby="refsT">
+  <div class="wrap">
+    <h2 id="refsT">Mencionado no episódio</h2>
+    <p class="sub">Toque numa imagem para ampliar, ou no horário para ouvir o trecho em que ela aparece.</p>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+<footer><div class="wrap">Quem Passa, Benfica · Um podcast sobre o bairro Benfica, contado por quem mora, trabalha, estuda e se encontra nele. Atalhos: espaço toca/pausa, ← → voltam ou avançam 15 s.</div></footer>
+
+<style>
+.lb{position:fixed;inset:0;z-index:50;background:rgba(10,10,10,.92);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:56px max(2vw,8px) 24px;opacity:0;transition:opacity .2s}
+.lb[hidden]{display:none}
+.lb.open{opacity:1}
+.lb figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;transform:scale(.97);transition:transform .25s}
+.lb.open figure{transform:none}
+.lbart{width:min(100%,calc((100vh - 170px) * 4 / 3),1100px);aspect-ratio:4/3;border-radius:12px;overflow:hidden}
+.lbart svg{display:block;width:100%;height:100%}
+.lbart.photo{aspect-ratio:auto;width:auto;max-width:100%;background:transparent;display:flex;justify-content:center}
+.lbart.photo img{display:block;max-width:100%;max-height:calc(100vh - 190px);width:auto;height:auto;border-radius:6px}
+.lb figcaption{color:#EDEDED;text-align:center;max-width:60ch;font-size:15px}
+.lb figcaption b{display:block;font-size:17px}
+.lb figcaption small{color:#A6A6A6;font-size:13px}
+.lbb{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center}
+.lbb:hover{background:rgba(255,255,255,.2)}
+.lbb svg{width:22px;height:22px}
+#lbClose{position:absolute;top:10px;right:10px}
+@media(max-width:600px){.lb{grid-template-columns:1fr;align-content:center}.lb .nav{position:absolute;bottom:18px}#lbPrev{left:calc(50% - 60px)}#lbNext{left:calc(50% + 12px)}.lb{padding-bottom:84px}}
+</style>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbcap" hidden>
+  <button class="lbb" id="lbClose" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <button class="lbb nav" id="lbPrev" aria-label="Imagem anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <figure><div class="lbart" id="lbArt"></div><figcaption id="lbcap"></figcaption></figure>
+  <button class="lbb nav" id="lbNext" aria-label="Próxima imagem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+
+<script>
+{
+const DUR = 2056;
+const CH = [
+  {t:0,    title:'Abertura: o dial gira pela história do bairro'},
+  {t:75,   title:'A portinha do Bar do Nonato'},
+  {t:210,  title:'É Benfica ou é Gentilândia?'},
+  {t:320,  title:'Vila Gentil e a casa do coronel que virou Reitoria'},
+  {t:430,  title:'O Prado, o estádio e o campeão de 1956'},
+  {t:475,  title:'A universidade chega ao bairro'},
+  {t:545,  title:'Ditadura, o balcão do Nonato e o Pessoal do Ceará'},
+  {t:675,  title:'Da Área II do CH à Praça da Gentil'},
+  {t:825,  title:'Um dia inteiro no Benfica, a pé'},
+  {t:950,  title:'Boemia: no Benfica, o rolê é a rua'},
+  {t:1025, title:'Bar do Seu Nonato, Pitombeira e Rango Bar'},
+  {t:1220, title:'Pré-carnaval: do Quem é de Bem Fica aos 17 polos'},
+  {t:1445, title:'Quem dorme no Benfica?'},
+  {t:1815, title:'Fechamento: quem passa e quem fica'}
+];
+
+/* Ilustrações na paleta da capa */
+const K = {sky1:'#B6CDF3',sky2:'#8EA5D6',yel:'#FFD966',pink:'#E9AF97',pinkD:'#C48A72',pinkL:'#FCE6DA',wh:'#FFF8F3',grn:'#0F3B16',grn2:'#2E6B2C',red:'#7E1B1C',org:'#F39130',gold:'#E2B60A',grd:'#33201F'};
+const F = 'font-family="Manrope,sans-serif" font-weight="800"';
+const sky = u => `<defs><linearGradient id="${u}sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${K.sky1}"/><stop offset="1" stop-color="${K.sky2}"/></linearGradient></defs><rect width="400" height="300" fill="url(#${u}sk)"/>`;
+const svg = s => `<svg viewBox="0 0 400 300" aria-hidden="true">${s}</svg>`;
+const ART = {
+  bonde:u=>svg(`${sky(u)}<line x1="0" y1="42" x2="400" y2="42" stroke="#2A2A2A" stroke-width="2"/><ellipse cx="36" cy="232" rx="60" ry="46" fill="${K.grn}"/><ellipse cx="372" cy="236" rx="56" ry="40" fill="${K.grn2}"/><rect y="232" width="400" height="68" fill="${K.grd}"/><g stroke="#8B7A70" stroke-width="3"><line x1="0" y1="252" x2="400" y2="252"/><line x1="0" y1="266" x2="400" y2="266"/></g><path d="M200 108 L182 72 L212 42" stroke="#2A2A2A" stroke-width="3" fill="none"/><rect x="100" y="104" width="200" height="18" rx="6" fill="${K.red}"/><rect x="90" y="118" width="220" height="104" rx="10" fill="${K.yel}"/><rect x="90" y="186" width="220" height="36" rx="0" fill="${K.red}"/>${[0,1,2,3,4].map(i=>`<rect x="${104+i*41}" y="132" width="32" height="42" rx="4" fill="#5B6E8F"/>`).join('')}<rect x="168" y="107" width="64" height="13" rx="2" fill="${K.wh}"/><text x="200" y="117.5" text-anchor="middle" ${F} font-size="10" fill="${K.red}">PRADO</text><circle cx="135" cy="226" r="14" fill="#1E1E1E"/><circle cx="265" cy="226" r="14" fill="#1E1E1E"/>`),
+  bar:u=>svg(`${sky(u)}<rect x="30" y="56" width="340" height="196" fill="${K.pinkL}"/><rect x="30" y="50" width="340" height="10" fill="${K.wh}"/><rect x="70" y="74" width="260" height="42" rx="4" fill="${K.red}"/><text x="200" y="102" text-anchor="middle" ${F} font-size="20" fill="${K.wh}">BAR DO NONATO</text><text x="200" y="137" text-anchor="middle" ${F} font-size="12" fill="${K.red}">desde 1960</text><rect x="62" y="150" width="78" height="62" fill="#5B4A44"/><rect x="260" y="150" width="78" height="62" fill="#5B4A44"/><g stroke="${K.pinkL}" stroke-width="3"><line x1="101" y1="150" x2="101" y2="212"/><line x1="299" y1="150" x2="299" y2="212"/></g><rect x="168" y="146" width="64" height="106" fill="#4A2A22"/><rect x="0" y="252" width="400" height="48" fill="#D8CFC6"/><rect x="30" y="232" width="74" height="7" fill="${K.red}"/><g stroke="${K.red}" stroke-width="5"><line x1="40" y1="238" x2="52" y2="284"/><line x1="94" y1="238" x2="82" y2="284"/></g><rect x="300" y="198" width="40" height="34" rx="6" fill="${K.org}"/><rect x="296" y="232" width="50" height="8" rx="3" fill="${K.org}"/><g stroke="${K.org}" stroke-width="5"><line x1="304" y1="238" x2="296" y2="286"/><line x1="340" y1="238" x2="348" y2="286"/></g>`),
+  mapa:u=>{let bl='';for(let r=0;r<6;r++)for(let c=0;c<8;c++)bl+=`<rect x="${6+c*50}" y="${6+r*50}" width="42" height="42" rx="3"/>`;
+    return svg(`<rect width="400" height="300" fill="#F7F1E6"/><g fill="#E9DFD0">${bl}</g><rect x="112" y="72" width="176" height="156" fill="${K.yel}" opacity=".75"/><g stroke="#FFFFFF" stroke-width="12"><line x1="112" y1="0" x2="112" y2="300"/><line x1="288" y1="0" x2="288" y2="300"/><line x1="0" y1="72" x2="400" y2="72"/><line x1="0" y1="228" x2="400" y2="228"/></g><text x="200" y="146" text-anchor="middle" ${F} font-size="22" fill="${K.red}">Gentilândia</text><text x="200" y="168" text-anchor="middle" font-family="Manrope,sans-serif" font-size="12" fill="#5A3A2A">o quadrado original</text><g font-family="Manrope,sans-serif" font-weight="700" font-size="11" fill="#3B2A22"><text x="200" y="66" text-anchor="middle">Av. Treze de Maio</text><text x="200" y="244" text-anchor="middle">Av. Eduardo Girão</text><text transform="translate(104 150) rotate(-90)" text-anchor="middle">R. Carapinima</text><text transform="translate(300 150) rotate(90)" text-anchor="middle">Av. dos Expedicionários</text></g><text x="18" y="30" ${F} font-size="14" fill="#8A7766">Benfica</text><text x="382" y="286" text-anchor="end" font-family="Manrope,sans-serif" font-size="10" fill="#8A7766">esquema, fora de escala</text>`)},
+  reitoria:u=>svg(`${sky(u)}<circle cx="40" cy="190" r="70" fill="${K.grn}"/><circle cx="370" cy="180" r="74" fill="${K.grn}"/><rect x="62" y="140" width="58" height="122" fill="${K.pinkD}"/><rect x="280" y="140" width="58" height="122" fill="${K.pinkD}"/><rect x="110" y="110" width="180" height="152" fill="${K.pink}"/><rect x="140" y="70" width="120" height="44" fill="${K.pinkL}"/><ellipse cx="200" cy="66" rx="24" ry="18" fill="#E6E2DE"/><rect x="132" y="64" width="136" height="9" fill="${K.wh}"/><rect x="98" y="104" width="204" height="11" fill="${K.wh}"/><rect x="54" y="134" width="74" height="8" fill="#E4E4E4"/><rect x="272" y="134" width="74" height="8" fill="#E4E4E4"/>${[134,172,216,254].map(x=>`<rect x="${x}" y="115" width="12" height="147" fill="${K.wh}"/>`).join('')}<rect x="150" y="130" width="18" height="40" fill="#B8B2AE"/><rect x="232" y="130" width="18" height="40" fill="#B8B2AE"/><rect x="186" y="200" width="28" height="62" fill="#D9D2CC"/><rect x="0" y="262" width="400" height="38" fill="${K.grd}"/>`),
+  trofeu:u=>svg(`<rect width="400" height="300" fill="${K.org}"/><circle cx="200" cy="150" r="128" fill="${K.yel}" opacity=".35"/><ellipse cx="200" cy="256" rx="70" ry="8" fill="#000" opacity=".18"/><g fill="none" stroke="${K.gold}" stroke-width="9" stroke-linecap="round"><path d="M152 86C118 86 116 132 160 142"/><path d="M248 86C282 86 284 132 240 142"/></g><path d="M148 66H252V110C252 160 222 182 200 184C178 182 148 160 148 110Z" fill="${K.gold}"/><rect x="190" y="182" width="20" height="28" fill="${K.gold}"/><rect x="158" y="208" width="84" height="44" rx="4" fill="#C99F00"/><text x="200" y="238" text-anchor="middle" ${F} font-size="19" fill="#5A4600">1956</text><circle cx="200" cy="116" r="25" fill="${K.red}"/><circle cx="200" cy="116" r="19" fill="none" stroke="${K.gold}" stroke-width="2"/><text x="200" y="125" text-anchor="middle" ${F} font-size="24" fill="${K.gold}">G</text>`),
+  radio:u=>svg(`<rect width="400" height="300" fill="${K.yel}"/><rect y="236" width="400" height="64" fill="${K.red}"/><ellipse cx="200" cy="240" rx="120" ry="8" fill="#000" opacity=".2"/><rect x="88" y="78" width="224" height="156" rx="24" fill="#8A5634"/><rect x="104" y="94" width="192" height="124" rx="12" fill="#6E4127"/><g stroke="#C8956A" stroke-width="3">${[0,1,2,3,4,5,6,7].map(i=>`<line x1="${118+i*10}" y1="106" x2="${118+i*10}" y2="206"/>`).join('')}</g><rect x="208" y="104" width="78" height="44" rx="6" fill="#F4E6C8"/><g stroke="#8A5634" stroke-width="1.5">${[0,1,2,3,4,5,6,7,8].map(i=>`<line x1="${216+i*7.8}" y1="${i%2?130:126}" x2="${216+i*7.8}" y2="140"/>`).join('')}</g><line x1="262" y1="110" x2="262" y2="142" stroke="#C0261B" stroke-width="2.5"/><text x="216" y="121" ${F} font-size="10" fill="#6E4127">FM</text><circle cx="228" cy="184" r="15" fill="#2B1A12"/><circle cx="268" cy="184" r="15" fill="#2B1A12"/><circle cx="223" cy="179" r="4" fill="#5A3A28"/><circle cx="263" cy="179" r="4" fill="#5A3A28"/>`),
+  praca:u=>svg(`${sky(u)}<rect y="200" width="400" height="100" fill="#D9CBB8"/>${[[40,150,62],[120,130,54],[290,135,58],[370,150,60],[205,150,40]].map(([x,y,r])=>`<rect x="${x-5}" y="${y}" width="10" height="${210-y+10}" fill="#5B3A26"/><circle cx="${x}" cy="${y-r*.3}" r="${r}" fill="${K.grn}"/><circle cx="${x-r*.35}" cy="${y-r*.55}" r="${r*.5}" fill="${K.grn2}"/>`).join('')}<path d="M40 110 Q120 150 205 120 Q290 150 370 110" fill="none" stroke="#2A2A2A" stroke-width="1.5"/>${[60,90,120,150,180,230,260,290,320,350].map((x,i)=>`<circle cx="${x}" cy="${i<5?118+Math.sin(i)*12+12:118+Math.cos(i)*10+12}" r="4" fill="${K.yel}"/>`).join('')}<g fill="${K.red}"><rect x="70" y="236" width="70" height="7"/><rect x="74" y="243" width="5" height="16"/><rect x="131" y="243" width="5" height="16"/><rect x="260" y="236" width="70" height="7"/><rect x="264" y="243" width="5" height="16"/><rect x="321" y="243" width="5" height="16"/></g>`),
+  bloco:u=>{let c='';const cs=[K.yel,K.org,'#FFFFFF',K.sky1];for(let i=0;i<70;i++){const x=(i*73+11)%400,y=(i*131+7)%300;c+=`<rect x="${x}" y="${y}" width="8" height="4" rx="1" fill="${cs[i%4]}" transform="rotate(${(i*47)%180} ${x+4} ${y+2})"/>`}
+    return svg(`<rect width="400" height="300" fill="${K.red}"/>${c}<g fill="none" stroke-width="4" stroke-linecap="round"><path d="M0 60 Q60 20 120 60 T240 40" stroke="${K.yel}"/><path d="M400 250 Q340 210 290 250 T180 270" stroke="${K.org}"/></g><line x1="120" y1="58" x2="280" y2="58" stroke="${K.gold}" stroke-width="7" stroke-linecap="round"/><line x1="200" y1="30" x2="200" y2="290" stroke="${K.gold}" stroke-width="6"/><path d="M134 62H266V200L200 234L134 200Z" fill="${K.yel}" stroke="${K.org}" stroke-width="6"/><g text-anchor="middle" ${F} fill="${K.red}"><text x="200" y="106" font-size="23">Quem é</text><text x="200" y="134" font-size="23">de Bem</text><text x="200" y="162" font-size="23">Fica</text><text x="200" y="198" font-size="14">1994</text></g>`)},
+  cadeira:u=>svg(`<defs><linearGradient id="${u}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${K.sky1}"/><stop offset="1" stop-color="${K.yel}"/></linearGradient></defs><rect width="400" height="300" fill="url(#${u}d)"/><rect y="60" width="400" height="184" fill="${K.pinkL}"/><rect y="54" width="400" height="10" fill="${K.wh}"/><rect x="40" y="100" width="90" height="70" fill="${K.sky2}"/><rect x="40" y="100" width="90" height="70" fill="none" stroke="${K.wh}" stroke-width="6"/><line x1="85" y1="100" x2="85" y2="170" stroke="${K.wh}" stroke-width="4"/><rect x="290" y="96" width="74" height="148" fill="${K.red}"/><rect y="244" width="400" height="56" fill="#D8CFC6"/><rect y="244" width="400" height="5" fill="#BDB2A6"/><g stroke="${K.org}" stroke-width="7" stroke-linecap="round"><line x1="170" y1="150" x2="150" y2="286"/><line x1="226" y1="150" x2="234" y2="286"/><line x1="150" y1="232" x2="240" y2="232"/></g><rect x="160" y="128" width="76" height="52" rx="10" fill="${K.org}"/><path d="M140 220 H250 L238 236 H150 Z" fill="${K.org}"/><rect x="250" y="234" width="34" height="6" fill="#7A5230"/><g stroke="#7A5230" stroke-width="4"><line x1="254" y1="240" x2="254" y2="270"/><line x1="280" y1="240" x2="280" y2="270"/></g><rect x="259" y="220" width="14" height="14" rx="2" fill="#FFFFFF"/><path d="M262 214q2-6 0-10M268 214q2-6 0-10" stroke="#FFFFFF" stroke-width="2" fill="none" opacity=".8"/>`)
+};
+const G = [
+  {img:'bonde.jpg', alt:'Fotografia antiga em preto e branco de um bonde com a placa Prado numa rua de Fortaleza', title:'Bonde do Prado', cap:'Os bondes elétricos de Fortaleza pararam em 1947.', credit:'Arquivo Nirez', t:430},
+  {img:'bar.jpg', alt:'Fotografia antiga em preto e branco de homens reunidos no balcão do Bar do Seu Nonato', title:'Bar do Seu Nonato', cap:'Aberto desde 1960; a portinha do banheiro dava para o terreno da UFC.', credit:'Diário do Nordeste', t:75},
+  {img:'mapa.jpg', alt:'Imagem de satélite do bairro com o contorno amarelo da Gentilândia entre as avenidas Carapinima, Treze de Maio, dos Expedicionários e Eduardo Girão', title:'O quadrado da Gentilândia', cap:'Entre Expedicionários, Eduardo Girão, Carapinima e Treze de Maio.', t:210},
+  {img:'reitoria.jpg', alt:'Fachada rosa do palacete da Reitoria da UFC, com torre e colunas brancas, sob céu azul com nuvens', title:'Reitoria da UFC', cap:'Antiga mansão do coronel José Gentil, hoje tratada como monumento do bairro.', credit:'site da UFC', t:347},
+  {img:'gentilandia.jpg', alt:'Fotografia em preto e branco do time do Gentilândia Atlético Clube posado em campo, jogadores com faixas de campeão de 1956', title:'Gentilândia Atlético Clube', cap:'O time do bairro foi campeão cearense em 1956.', credit:'ceara.pro.br', t:453},
+  {img:'radio.jpg', alt:'Casa de dois andares em tom salmão, com varanda curva, colunas brancas e torre de transmissão ao fundo: sede da Rádio Universitária FM no Benfica', title:'Rádio Universitária FM', cap:'A sede da rádio no Benfica, no ar desde 1981.', credit:'radiouniversitariafm.com.br', t:475},
+  {img:'praca.jpg', alt:'Praça da Gentilândia em dia de sol, com pista de skate, rampas grafitadas, bancos e árvores grandes', title:'Praça da Gentilândia', cap:'Lugar de encontro e de organização política; em 2026, palco do pré-carnaval do bairro.', credit:'MPCE', t:675}
+];
+G.sort((x,y)=>x.t-y.t);
+
+const $ = id => document.getElementById(id);
+const fmt = s => { s = Math.max(0, Math.floor(s)); return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); };
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+
+/* Render: tópicos, marcas na barra, galeria, mini-player */
+$('chap').innerHTML = CH.map((c,i)=>`<li><button class="ts" data-t="${c.t}" data-i="${i}" aria-current="false"><span class="tm">${fmt(c.t)}</span><span class="tt">${c.title}</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button></li>`).join('');
+$('ticks').innerHTML = CH.slice(1).map(c=>`<i style="left:${c.t/DUR*100}%"></i>`).join('');
+const zoomIcon = '<span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M11 8v6M8 11h6"/></svg></span>';
+const pic = (g,u) => g.img ? `<img src="${g.img}" alt="${g.alt}" loading="lazy">` : ART[g.a](u);
+const credit = g => g.credit ? ` <small class="cr">Foto: ${g.credit}</small>` : '';
+$('grid').innerHTML = G.map((g,i)=>`<figure class="card"><button class="pic" data-i="${i}" aria-label="Ampliar imagem: ${g.title}">${pic(g,'g'+i)}${zoomIcon}</button><figcaption><span><b>${g.title}</b><em>${g.cap}</em>${credit(g)}</span><button class="at" data-t="${g.t}" aria-label="Ouvir a partir de ${fmt(g.t)}">${fmt(g.t)}</button></figcaption></figure>`).join('');
+$('mcov').innerHTML = $('cover').innerHTML;
+$('mback').innerHTML = $('back').innerHTML; $('mfwd').innerHTML = $('fwd').innerHTML; $('mplay').innerHTML = $('play').innerHTML;
+
+const audio = new Audio(); audio.preload = 'metadata';
+let ready = false, dragging = false, pending = null, active = -1, lastSave = 0;
+const seek = $('seek'), body = document.body;
+const chapBtns = [...document.querySelectorAll('.ts')];
+
+function update(){
+  const t = dragging ? +seek.value : audio.currentTime || 0;
+  if(!dragging) seek.value = t;
+  const pct = (t/DUR*100).toFixed(2)+'%';
+  seek.style.setProperty('--p', pct);
+  seek.setAttribute('aria-valuetext', fmt(t)+' de '+fmt(DUR));
+  $('cur').textContent = fmt(t);
+  $('mtime').textContent = fmt(t)+' / '+fmt(DUR);
+  $('mbar').style.width = pct;
+  let idx = 0; for(let i=0;i<CH.length;i++) if(CH[i].t <= t+0.25) idx = i;
+  if(idx !== active){
+    active = idx;
+    chapBtns.forEach((b,i)=>b.setAttribute('aria-current', i===idx ? 'true' : 'false'));
+    $('now').textContent = CH[idx].title;
+  }
+  if(!dragging && Math.abs(t-lastSave) > 4){ lastSave = t; store.set('oc48-pos', t.toFixed(1)); }
+}
+function go(t, play){
+  t = Math.min(Math.max(0,t), DUR-0.5);
+  if(!ready){ pending = t; seek.value = t; update(); return; }
+  audio.currentTime = t; update();
+  if(play && audio.paused) audio.play().catch(()=>{});
+}
+function toggle(){
+  if(!ready) return;
+  if(audio.paused) audio.play().catch(()=>{}); else audio.pause();
+}
+let raf = 0;
+function loop(){ update(); raf = audio.paused ? 0 : requestAnimationFrame(loop); }
+
+audio.addEventListener('play', ()=>{ body.classList.add('playing'); ['play','mplay'].forEach(id=>$(id).setAttribute('aria-label','Pausar')); if(!raf) raf = requestAnimationFrame(loop); });
+audio.addEventListener('pause', ()=>{ body.classList.remove('playing'); ['play','mplay'].forEach(id=>$(id).setAttribute('aria-label','Reproduzir')); update(); });
+audio.addEventListener('timeupdate', ()=>{ if(audio.paused) update(); });
+audio.addEventListener('loadedmetadata', ()=>{
+  ready = true; $('play').setAttribute('aria-busy','false');
+  if(pending !== null){ audio.currentTime = pending; pending = null; }
+  update();
+});
+
+$('play').addEventListener('click', toggle);
+$('mplay').addEventListener('click', toggle);
+['back','mback'].forEach(id=>$(id).addEventListener('click', ()=>go((ready?audio.currentTime:+seek.value)-15, false)));
+['fwd','mfwd'].forEach(id=>$(id).addEventListener('click', ()=>go((ready?audio.currentTime:+seek.value)+15, false)));
+seek.addEventListener('input', ()=>{ dragging = true; update(); });
+seek.addEventListener('change', ()=>{ dragging = false; go(+seek.value, false); });
+$('mprog').addEventListener('click', e=>{ const r = e.currentTarget.getBoundingClientRect(); go((e.clientX-r.left)/r.width*DUR, false); });
+$('chap').addEventListener('click', e=>{ const b = e.target.closest('.ts'); if(b) go(+b.dataset.t, true); });
+
+const speedBtns = [...document.querySelectorAll('#speed button')];
+function setRate(r){
+  audio.playbackRate = audio.defaultPlaybackRate = r;
+  speedBtns.forEach(b=>b.setAttribute('aria-pressed', +b.dataset.r === r ? 'true' : 'false'));
+  store.set('oc48-rate', String(r));
+}
+$('speed').addEventListener('click', e=>{ const b = e.target.closest('button'); if(b) setRate(+b.dataset.r); });
+
+/* Mini-player fixo quando o player principal sai da tela */
+const mini = $('mini');
+new IntersectionObserver(([en])=>{
+  const show = !en.isIntersecting && en.boundingClientRect.top < 0;
+  mini.classList.toggle('show', show); mini.inert = !show;
+}).observe($('player'));
+
+/* Lightbox */
+const lb = $('lb'); let cur = 0, lastFocus = null;
+function showLB(i){
+  cur = (i + G.length) % G.length; const g = G[cur];
+  $('lbArt').innerHTML = pic(g,'lb'+cur); $('lbArt').classList.toggle('photo', !!g.img);
+  $('lbcap').innerHTML = `<b>${g.title}</b>${g.cap}<br><small>${g.credit ? 'Foto: '+g.credit+' · ' : ''}${cur+1} de ${G.length} · citado em ${fmt(g.t)}</small>`;
+}
+function openLB(i){
+  lastFocus = document.activeElement; showLB(i); lb.hidden = false;
+  requestAnimationFrame(()=>lb.classList.add('open'));
+  body.style.overflow = 'hidden'; $('lbClose').focus();
+}
+function closeLB(){
+  lb.classList.remove('open'); lb.hidden = true; body.style.overflow = '';
+  if(lastFocus) lastFocus.focus();
+}
+$('grid').addEventListener('click', e=>{
+  const p = e.target.closest('.pic'); if(p){ openLB(+p.dataset.i); return; }
+  const a = e.target.closest('.at'); if(a) go(+a.dataset.t, true);
+});
+$('lbClose').addEventListener('click', closeLB);
+$('lbPrev').addEventListener('click', ()=>showLB(cur-1));
+$('lbNext').addEventListener('click', ()=>showLB(cur+1));
+lb.addEventListener('click', e=>{ if(e.target === lb || e.target.tagName === 'FIGURE') closeLB(); });
+let tx = null;
+lb.addEventListener('touchstart', e=>{ tx = e.touches[0].clientX; }, {passive:true});
+lb.addEventListener('touchend', e=>{ if(tx === null) return; const dx = e.changedTouches[0].clientX - tx; if(Math.abs(dx) > 50) showLB(cur + (dx < 0 ? 1 : -1)); tx = null; });
+
+document.addEventListener('keydown', e=>{
+  if(!lb.hidden){
+    if(e.key === 'Escape') closeLB();
+    else if(e.key === 'ArrowRight') showLB(cur+1);
+    else if(e.key === 'ArrowLeft') showLB(cur-1);
+    else if(e.key === 'Tab'){
+      const f = [$('lbClose'), $('lbPrev'), $('lbNext')]; const i = f.indexOf(document.activeElement);
+      e.preventDefault(); f[(i + (e.shiftKey ? f.length-1 : 1)) % f.length].focus();
+    }
+    return;
+  }
+  if(e.target !== body || e.metaKey || e.ctrlKey || e.altKey) return;
+  if(e.key === ' ' || e.key === 'k'){ e.preventDefault(); toggle(); }
+  else if(e.key === 'ArrowRight' || e.key === 'l'){ e.preventDefault(); go(audio.currentTime+15, false); }
+  else if(e.key === 'ArrowLeft' || e.key === 'j'){ e.preventDefault(); go(audio.currentTime-15, false); }
+});
+
+/* Estado salvo (posição e velocidade) e áudio do episódio */
+const savedRate = parseFloat(store.get('oc48-rate')); if([1,1.25,1.5,2].includes(savedRate)) setRate(savedRate);
+const savedPos = parseFloat(store.get('oc48-pos')); if(savedPos > 0 && savedPos < DUR-5) pending = savedPos;
+update();
+audio.src = 'episodio.mp3';
+try {
+  if('mediaSession' in navigator){
+    navigator.mediaSession.metadata = new MediaMetadata({title:$('epTitle').textContent, artist:'Quem Passa, Benfica', album:'Episódio único'});
+    navigator.mediaSession.setActionHandler('seekbackward', ()=>go(audio.currentTime-15,false));
+    navigator.mediaSession.setActionHandler('seekforward', ()=>go(audio.currentTime+15,false));
+  }
+} catch(e){}
+}
+</script>
+</body>
+</html>
